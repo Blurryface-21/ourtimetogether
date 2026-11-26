@@ -113,14 +113,29 @@
             </header>
             <div class="memories-intro">
                 <h2>Nuestros Recuerdos</h2>
-                <p>Cada cita, cada risa, cada beso y cada momento a tu ladito.</p>
+                <p>Cada cita, cada risa, cada llamada y cada momento a tu ladito.</p>
             </div>
 
-            <!-- Contenedor dinámico de recuerdos -->
-            <div id="memories-container" class="memories-container"></div>
+            <!-- Selector de categorías: En persona vs En línea -->
+            <div class="memories-tabs" role="tablist" aria-label="Categorías de recuerdos">
+                <button type="button" class="memory-tab-btn is-active" id="tab-in-person" role="tab"
+                    aria-selected="true" aria-controls="memories-in-person" data-tab="in-person">
+                    <span class="tab-icon">✦</span> En Persona
+                </button>
+                <button type="button" class="memory-tab-btn" id="tab-online" role="tab"
+                    aria-selected="false" aria-controls="memories-online" data-tab="online">
+                    <span class="tab-icon">✧</span> En Línea
+                </button>
+            </div>
+
+            <!-- Contenedor dinámico de recuerdos en persona -->
+            <div id="memories-in-person" class="memories-container tab-panel is-active" role="tabpanel" aria-labelledby="tab-in-person"></div>
+
+            <!-- Contenedor dinámico de recuerdos en línea -->
+            <div id="memories-online" class="memories-container tab-panel" role="tabpanel" aria-labelledby="tab-online" hidden></div>
         </section>
 
-        <!-- Lightbox / Visor de Fotografías -->
+        <!-- Lightbox / Visor de Fotografías y Videos -->
         <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Visualizador de recuerdo"
             aria-hidden="true">
             <div class="lightbox-backdrop"></div>
@@ -130,8 +145,9 @@
                 <button type="button" class="lightbox-btn lightbox-next" aria-label="Recuerdo siguiente">›</button>
 
                 <figure class="lightbox-figure">
-                    <div class="lightbox-image-wrap">
+                    <div class="lightbox-image-wrap" id="lightbox-media-wrap">
                         <img id="lightbox-img" src="" alt="">
+                        <video id="lightbox-video" controls playsinline preload="metadata" style="display:none;"></video>
                     </div>
                     <figcaption class="lightbox-caption">
                         <time id="lightbox-date" class="lightbox-date"></time>

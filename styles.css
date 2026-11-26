@@ -135,6 +135,7 @@ header i {
         transform: scale(0.9);
         opacity: 0.8;
     }
+
     100% {
         transform: scale(1.2);
         opacity: 1;
@@ -221,6 +222,7 @@ header i {
         transform: scale(0.9);
         opacity: 0.8;
     }
+
     100% {
         transform: scale(1.2);
         opacity: 1;
@@ -306,6 +308,7 @@ header i {
     0% {
         height: 25%;
     }
+
     100% {
         height: 100%;
     }
@@ -507,7 +510,7 @@ h1 em {
     min-width: 0;
 }
 
-.counter div + div:before {
+.counter div+div:before {
     content: ':';
     position: absolute;
     left: -8px;
@@ -611,6 +614,114 @@ h1 em {
     letter-spacing: 0.02em;
 }
 
+/* Pestañas de categoría (En Persona / En Línea) */
+.memories-tabs {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 34px;
+}
+
+.memory-tab-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #b9bad0;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    padding: 10px 22px;
+    border-radius: 99px;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.memory-tab-btn .tab-icon {
+    color: #e9b8c8;
+    font-size: 11px;
+    transition: transform 0.3s ease;
+}
+
+.memory-tab-btn:hover {
+    color: #ffffff;
+    border-color: rgba(233, 184, 200, 0.45);
+    background: rgba(233, 184, 200, 0.08);
+    transform: translateY(-2px);
+}
+
+.memory-tab-btn.is-active {
+    background: linear-gradient(135deg, rgba(233, 184, 200, 0.22), rgba(255, 255, 255, 0.08));
+    border-color: rgba(233, 184, 200, 0.65);
+    color: #ffffff;
+    box-shadow: 0 8px 24px rgba(233, 184, 200, 0.2);
+}
+
+.memory-tab-btn.is-active .tab-icon {
+    transform: scale(1.2);
+}
+
+.tab-panel {
+    display: none;
+    animation: rise 0.5s ease both;
+}
+
+.tab-panel.is-active {
+    display: block;
+}
+
+/* Badge y botón play para videos */
+.memory-play-indicator {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: rgba(9, 13, 28, 0.75);
+    border: 1px solid rgba(233, 184, 200, 0.6);
+    color: #f7e6ed;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    backdrop-filter: blur(6px);
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45), 0 0 15px rgba(233, 184, 200, 0.25);
+    transition: transform 0.3s ease, background 0.3s ease, border-color 0.3s ease;
+    pointer-events: none;
+    z-index: 2;
+    padding-left: 3px;
+}
+
+.memory-card:hover .memory-play-indicator {
+    transform: translate(-50%, -50%) scale(1.15);
+    background: rgba(233, 184, 200, 0.3);
+    border-color: #ffffff;
+}
+
+.thumb-video-icon {
+    position: absolute;
+    bottom: 2px;
+    right: 2px;
+    background: rgba(9, 13, 28, 0.85);
+    color: #e9b8c8;
+    font-size: 9px;
+    padding: 1px 4px;
+    border-radius: 3px;
+    pointer-events: none;
+}
+
+.memory-media video {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+}
+
 /* Estado Vacío */
 .memories-empty {
     text-align: center;
@@ -663,8 +774,8 @@ h1 em {
     backdrop-filter: blur(10px);
     overflow: hidden;
     transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
-                border-color 0.4s ease,
-                box-shadow 0.4s ease;
+        border-color 0.4s ease,
+        box-shadow 0.4s ease;
 }
 
 .memory-card:hover {
@@ -868,13 +979,19 @@ h1 em {
     overflow: hidden;
 }
 
-.lightbox-image-wrap img {
+.lightbox-image-wrap img,
+.lightbox-image-wrap video {
     max-width: 100%;
     max-height: 68vh;
     width: auto;
     height: auto;
     display: block;
     object-fit: contain;
+}
+
+.lightbox-image-wrap video {
+    outline: none;
+    border-radius: 4px;
 }
 
 .lightbox-caption {
@@ -980,7 +1097,7 @@ h1 em {
     animation: rise 1s 0.25s both;
 }
 
-.message > b {
+.message>b {
     color: #e9b8c8;
     font-size: 22px;
 }
@@ -1021,6 +1138,7 @@ footer span {
         opacity: 0;
         transform: translateY(16px);
     }
+
     to {
         opacity: 1;
         transform: translateY(0);
@@ -1148,6 +1266,7 @@ footer span {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
     *,
     *::before,
     *::after {

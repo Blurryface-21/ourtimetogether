@@ -229,88 +229,151 @@ draw();
 // ==========================================================================
 
 /**
- * Arreglo con la colección de recuerdos de nuestras citas y momentos.
+ * Arreglos con las colecciones de recuerdos:
+ * - memoriesInPerson: recuerdos que vivimos en persona (citas, salidas, viajes, etc.)
+ * - memoriesOnline: recuerdos a distancia (videollamadas, juegos, películas juntos, etc.)
+ * 
  * Cada elemento puede tener:
- *   images: lista de imágenes [ "foto1.jpg", "foto2.jpg" ]
- *     o también soporta image: "foto1.jpg" si es una sola fotografía.
- *   date: texto con la fecha de la cita (ej. '9 de noviembre de 2026')
- *   title: título breve del momento (ej. 'Nuestra primera cita')
+ *   media: lista de elementos multimedia [
+ *     { type: 'image', src: 'assets/recuerdos/foto.jpg' },
+ *     { type: 'video', src: 'assets/recuerdos/video.mp4', poster: 'assets/recuerdos/thumb.jpg' }
+ *   ]
+ *   O para compatibilidad directa:
+ *   images: [ "foto1.jpg", "foto2.jpg" ]
+ *   videos: [ "video1.mp4" ] o video: "video1.mp4"
+ *   date: texto con la fecha (ej. '9 de noviembre de 2026')
+ *   title: título breve del momento
  *   description: detalle u observación romántica opcional
  */
-const memories = [
-    // Agrega tus recuerdos aquí:
+const memoriesInPerson = [
     {
         images: [
-            "assets/recuerdos/1stdate_1.jpeg",
-            "assets/recuerdos/1stdate_2.jpg",
-            "assets/recuerdos/1stdate_3.jpg",
-            "assets/recuerdos/1stdate_4.jpg"
+            "assets/recuerdos/1stdate/1stdate_1.jpeg",
+            "assets/recuerdos/1stdate/1stdate_2.jpg",
+            "assets/recuerdos/1stdate/1stdate_3.jpg",
+            "assets/recuerdos/1stdate/1stdate_4.jpg"
         ],
         date: "9 de noviembre de 2026",
         title: "Nuestro primer día",
         description: "El comienzo de algo muy bonito."
+    },
+    {
+        images: [
+            "assets/recuerdos/2nddate/2nddate_1.jpg",
+            "assets/recuerdos/2nddate/2nddate_2.jpg",
+            "assets/recuerdos/2nddate/2nddate_3.jpg",
+            "assets/recuerdos/2nddate/2nddate_4.jpg",
+            "assets/recuerdos/2nddate/2nddate_v1.mp4"
+        ],
+        date: "23 de noviembre de 2026",
+        title: "Algo improvisado",
+        description: "Ninguno de los dos se esperaba lo que iba a pasar ese día."
     }
 ];
 
-// Función utilitaria para normalizar la lista de imágenes de un recuerdo
-function getMemoryImages(memory) {
-    if (Array.isArray(memory.images) && memory.images.length > 0) {
-        return memory.images;
+const memoriesOnline = [
+    // Agrega tus recuerdos en línea aquí (videollamadas, juegos juntos, etc.):
+    /*
+    {
+        title: "Noche de jueguitos y risas",
+        date: "14 de noviembre de 2026",
+        description: "Horas jugando y platicando como si estuviéramos al lado.",
+        media: [
+            // { type: 'video', src: 'assets/recuerdos/llamada.mp4' },
+            // { type: 'image', src: 'assets/recuerdos/screenshot.png' }
+        ]
     }
-    if (typeof memory.image === 'string' && memory.image.trim() !== '') {
-        return [memory.image];
+    */
+    {
+        title: "¿Enamorado?",
+        date: "26 de noviembre de 2026",
+        description: "Totalmente",
+        media: [
+            { type: 'image', src: 'assets/recuerdos/discord/online1.jpg' }
+        ]
     }
-    return [];
+];
+
+// Función utilitaria para normalizar la lista de elementos (fotos y videos) de un recuerdo
+function getMemoryMediaItems(memory) {
+    const items = [];
+
+    // Formato enriquecido: media: [{ type: 'image'|'video', src, poster }]
+    if (Array.isArray(memory.media)) {
+        memory.media.forEach(m => {
+            if (typeof m === 'string') {
+                const isVid = /\.(mp4|webm|mov|ogg|m4v)$/i.test(m);
+                items.push({ type: isVid ? 'video' : 'image', src: m });
+            } else if (m && m.src) {
+                const isVid = m.type === 'video' || /\.(mp4|webm|mov|ogg|m4v)$/i.test(m.src);
+                items.push({
+                    type: isVid ? 'video' : 'image',
+                    src: m.src,
+                    poster: m.poster || null
+                });
+            }
+        });
+    }
+
+    // Compatibilidad con images: [...] o image: '...'
+    if (Array.isArray(memory.images)) {
+        memory.images.forEach(item => {
+            if (typeof item === 'string' && item.trim() !== '') {
+                const isVid = /\.(mp4|webm|mov|ogg|m4v)$/i.test(item);
+                items.push({ type: isVid ? 'video' : 'image', src: item });
+            }
+        });
+    } else if (typeof memory.image === 'string' && memory.image.trim() !== '') {
+        const isVid = /\.(mp4|webm|mov|ogg|m4v)$/i.test(memory.image);
+        items.push({ type: isVid ? 'video' : 'image', src: memory.image });
+    }
+
+    // Compatibilidad con videos: [...] o video: '...'
+    if (Array.isArray(memory.videos)) {
+        memory.videos.forEach(vid => {
+            if (typeof vid === 'string' && vid.trim() !== '') {
+                items.push({ type: 'video', src: vid });
+            } else if (vid && vid.src) {
+                items.push({ type: 'video', src: vid.src, poster: vid.poster || null });
+            }
+        });
+    } else if (typeof memory.video === 'string' && memory.video.trim() !== '') {
+        items.push({ type: 'video', src: memory.video });
+    }
+
+    return items;
 }
 
-// Lista plana para navegar de forma continua por todas las fotos en el lightbox
+// Lista plana para navegar de forma continua en el lightbox según la categoría activa
 let lightboxGallery = [];
 let activePhotoIndex = 0;
 
-function renderMemories() {
-    const container = document.getElementById('memories-container');
+function renderMemoriesSection(containerId, memoriesList, emptyMessage) {
+    const container = document.getElementById(containerId);
     if (!container) return;
 
-    if (!Array.isArray(memories) || memories.length === 0) {
+    if (!Array.isArray(memoriesList) || memoriesList.length === 0) {
         container.innerHTML = `
             <div class="memories-empty">
                 <span class="memories-empty-icon">✧</span>
-                <h3>Aquí comenzará nuestro álbum</h3>
-                <p>Aún no hemos guardado fotografías, pero cada una de nuestras próximas citas se convertirá en un recuerdo inolvidable.</p>
+                <h3>${emptyMessage.title}</h3>
+                <p>${emptyMessage.desc}</p>
             </div>
         `;
-        lightboxGallery = [];
         return;
     }
-
-    // Reconstruir galería plana del Lightbox
-    lightboxGallery = [];
-    memories.forEach((memory, memIndex) => {
-        const imgs = getMemoryImages(memory);
-        imgs.forEach((imgUrl, imgIndex) => {
-            lightboxGallery.push({
-                src: imgUrl,
-                title: memory.title,
-                date: memory.date,
-                description: memory.description,
-                memoryIndex: memIndex,
-                imageIndex: imgIndex,
-                totalInBlock: imgs.length
-            });
-        });
-    });
 
     const grid = document.createElement('div');
     grid.className = 'memories-grid';
 
-    let currentPhotoCounter = 0;
+    let currentMediaCounter = 0;
 
-    memories.forEach((memory) => {
-        const imgs = getMemoryImages(memory);
-        if (imgs.length === 0) return;
+    memoriesList.forEach((memory) => {
+        const mediaItems = getMemoryMediaItems(memory);
+        if (mediaItems.length === 0) return;
 
-        const blockStartPhotoIndex = currentPhotoCounter;
-        currentPhotoCounter += imgs.length;
+        const blockStartMediaIndex = currentMediaCounter;
+        currentMediaCounter += mediaItems.length;
 
         const item = document.createElement('article');
         item.className = 'memory-item';
@@ -324,23 +387,50 @@ function renderMemories() {
         const media = document.createElement('div');
         media.className = 'memory-media';
 
-        const img = document.createElement('img');
-        img.src = imgs[0]; // Portada principal
-        img.alt = memory.title || 'Recuerdo de nuestra cita';
-        img.loading = 'lazy';
-        img.decoding = 'async';
+        const firstItem = mediaItems[0];
+        if (firstItem.type === 'video') {
+            const vid = document.createElement('video');
+            vid.src = firstItem.src;
+            if (firstItem.poster) vid.poster = firstItem.poster;
+            vid.muted = true;
+            vid.preload = 'metadata';
+            vid.playsInline = true;
+            media.appendChild(vid);
+
+            const playIcon = document.createElement('div');
+            playIcon.className = 'memory-play-indicator';
+            playIcon.innerHTML = '▶';
+            playIcon.setAttribute('aria-hidden', 'true');
+            media.appendChild(playIcon);
+        } else {
+            const img = document.createElement('img');
+            img.src = firstItem.src;
+            img.alt = memory.title || 'Recuerdo';
+            img.loading = 'lazy';
+            img.decoding = 'async';
+            media.appendChild(img);
+        }
 
         const overlay = document.createElement('div');
         overlay.className = 'memory-overlay';
-
-        media.appendChild(img);
         media.appendChild(overlay);
 
-        // Si el bloque tiene múltiples fotografías, mostramos un badge indicador
-        if (imgs.length > 1) {
+        // Badge indicador si tiene múltiples elementos o si contiene videos
+        const videoCount = mediaItems.filter(m => m.type === 'video').length;
+        const photoCount = mediaItems.filter(m => m.type === 'image').length;
+
+        if (mediaItems.length > 1) {
             const badge = document.createElement('span');
             badge.className = 'memory-badge';
-            badge.innerHTML = `✦ ${imgs.length} fotos`;
+            const parts = [];
+            if (photoCount > 0) parts.push(`${photoCount} ${photoCount === 1 ? 'foto' : 'fotos'}`);
+            if (videoCount > 0) parts.push(`${videoCount} ${videoCount === 1 ? 'video' : 'videos'}`);
+            badge.innerHTML = `✦ ${parts.join(' · ')}`;
+            media.appendChild(badge);
+        } else if (firstItem.type === 'video') {
+            const badge = document.createElement('span');
+            badge.className = 'memory-badge';
+            badge.innerHTML = `▶ Video`;
             media.appendChild(badge);
         }
 
@@ -371,28 +461,46 @@ function renderMemories() {
             content.appendChild(desc);
         }
 
-        // Tiras en miniatura (thumbnails) si hay más de 1 foto
-        if (imgs.length > 1) {
+        // Tiras en miniatura (thumbnails) si hay más de 1 elemento multimedia
+        if (mediaItems.length > 1) {
             const thumbsContainer = document.createElement('div');
             thumbsContainer.className = 'memory-thumbs';
 
-            imgs.forEach((thumbSrc, thumbIdx) => {
+            mediaItems.forEach((mItem, mIdx) => {
                 const thumb = document.createElement('button');
                 thumb.type = 'button';
-                thumb.className = `memory-thumb-btn ${thumbIdx === 0 ? 'is-active' : ''}`;
-                thumb.setAttribute('aria-label', `Ver foto ${thumbIdx + 1} de ${imgs.length}`);
+                thumb.className = `memory-thumb-btn ${mIdx === 0 ? 'is-active' : ''}`;
+                thumb.setAttribute('aria-label', `Ver elemento ${mIdx + 1} de ${mediaItems.length}`);
+                thumb.style.position = 'relative';
 
-                const thumbImg = document.createElement('img');
-                thumbImg.src = thumbSrc;
-                thumbImg.alt = `Miniatura ${thumbIdx + 1}`;
-                thumbImg.loading = 'lazy';
+                if (mItem.type === 'video') {
+                    if (mItem.poster) {
+                        const thumbImg = document.createElement('img');
+                        thumbImg.src = mItem.poster;
+                        thumbImg.alt = `Miniatura video ${mIdx + 1}`;
+                        thumb.appendChild(thumbImg);
+                    } else {
+                        const thumbVid = document.createElement('video');
+                        thumbVid.src = mItem.src;
+                        thumbVid.muted = true;
+                        thumbVid.preload = 'metadata';
+                        thumb.appendChild(thumbVid);
+                    }
+                    const vidBadge = document.createElement('span');
+                    vidBadge.className = 'thumb-video-icon';
+                    vidBadge.textContent = '▶';
+                    thumb.appendChild(vidBadge);
+                } else {
+                    const thumbImg = document.createElement('img');
+                    thumbImg.src = mItem.src;
+                    thumbImg.alt = `Miniatura ${mIdx + 1}`;
+                    thumbImg.loading = 'lazy';
+                    thumb.appendChild(thumbImg);
+                }
 
-                thumb.appendChild(thumbImg);
-
-                // Clic en la miniatura abre directamente esa foto
                 thumb.addEventListener('click', (e) => {
                     e.stopPropagation();
-                    openLightbox(blockStartPhotoIndex + thumbIdx);
+                    openLightboxForTab(memoriesList, blockStartMediaIndex + mIdx);
                 });
 
                 thumbsContainer.appendChild(thumb);
@@ -404,7 +512,7 @@ function renderMemories() {
         card.appendChild(media);
         card.appendChild(content);
 
-        const openItem = () => openLightbox(blockStartPhotoIndex);
+        const openItem = () => openLightboxForTab(memoriesList, blockStartMediaIndex);
         card.addEventListener('click', openItem);
         card.addEventListener('keydown', (e) => {
             if (e.key === 'Enter' || e.key === ' ') {
@@ -421,9 +529,78 @@ function renderMemories() {
     container.appendChild(grid);
 }
 
+function buildLightboxGallery(memoriesList) {
+    const gallery = [];
+    memoriesList.forEach((memory, memIndex) => {
+        const items = getMemoryMediaItems(memory);
+        items.forEach((item, itemIndex) => {
+            gallery.push({
+                ...item,
+                title: memory.title,
+                date: memory.date,
+                description: memory.description,
+                memoryIndex: memIndex,
+                itemIndex: itemIndex,
+                totalInBlock: items.length
+            });
+        });
+    });
+    return gallery;
+}
+
+function openLightboxForTab(memoriesList, itemIndex) {
+    lightboxGallery = buildLightboxGallery(memoriesList);
+    openLightbox(itemIndex);
+}
+
+function renderAllMemories() {
+    renderMemoriesSection('memories-in-person', memoriesInPerson, {
+        title: 'Nuestros momentos en persona',
+        desc: 'Aquí guardaremos cada una de nuestras salidas, citas, viajes y recuerdos que vivimos juntitos cara a cara.'
+    });
+
+    renderMemoriesSection('memories-online', memoriesOnline, {
+        title: 'Nuestros recuerdos en línea',
+        desc: 'Aquí guardaremos nuestras videollamadas, partidas de juegos, llamadas nocturnas y momentos compartidos a la distancia.'
+    });
+}
+
+// Inicialización de pestañas (Tabs) En persona / En línea
+function initMemoryTabs() {
+    const tabs = document.querySelectorAll('.memory-tab-btn');
+    const panels = {
+        'in-person': document.getElementById('memories-in-person'),
+        'online': document.getElementById('memories-online')
+    };
+
+    tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+            const target = tab.dataset.tab;
+            tabs.forEach(t => {
+                t.classList.remove('is-active');
+                t.setAttribute('aria-selected', 'false');
+            });
+            tab.classList.add('is-active');
+            tab.setAttribute('aria-selected', 'true');
+
+            Object.entries(panels).forEach(([key, panel]) => {
+                if (!panel) return;
+                if (key === target) {
+                    panel.hidden = false;
+                    panel.classList.add('is-active');
+                } else {
+                    panel.hidden = true;
+                    panel.classList.remove('is-active');
+                }
+            });
+        });
+    });
+}
+
 // Funciones del Lightbox
 const lightbox = document.getElementById('lightbox');
 const lightboxImg = document.getElementById('lightbox-img');
+const lightboxVideo = document.getElementById('lightbox-video');
 const lightboxDate = document.getElementById('lightbox-date');
 const lightboxTitle = document.getElementById('lightbox-title');
 const lightboxDesc = document.getElementById('lightbox-desc');
@@ -433,21 +610,44 @@ const lightboxPrevBtn = document.querySelector('.lightbox-prev');
 const lightboxNextBtn = document.querySelector('.lightbox-next');
 const lightboxBackdrop = document.querySelector('.lightbox-backdrop');
 
-function updateLightboxContent(photoIndex) {
-    if (!lightboxGallery[photoIndex]) return;
-    const item = lightboxGallery[photoIndex];
+function updateLightboxContent(itemIndex) {
+    if (!lightboxGallery[itemIndex]) return;
+    const item = lightboxGallery[itemIndex];
 
-    activePhotoIndex = photoIndex;
-    lightboxImg.src = item.src;
-    lightboxImg.alt = item.title || 'Recuerdo ampliado';
+    activePhotoIndex = itemIndex;
+
+    // Pausar video si estaba reproduciéndose
+    if (lightboxVideo) {
+        lightboxVideo.pause();
+        lightboxVideo.removeAttribute('src');
+        lightboxVideo.load();
+    }
+
+    if (item.type === 'video') {
+        if (lightboxImg) lightboxImg.style.display = 'none';
+        if (lightboxVideo) {
+            lightboxVideo.style.display = 'block';
+            lightboxVideo.src = item.src;
+            if (item.poster) lightboxVideo.poster = item.poster;
+            lightboxVideo.load();
+        }
+    } else {
+        if (lightboxVideo) lightboxVideo.style.display = 'none';
+        if (lightboxImg) {
+            lightboxImg.style.display = 'block';
+            lightboxImg.src = item.src;
+            lightboxImg.alt = item.title || 'Recuerdo ampliado';
+        }
+    }
+
     lightboxDate.textContent = item.date || '';
     lightboxTitle.textContent = item.title || '';
     lightboxDesc.textContent = item.description || '';
     lightboxDesc.style.display = item.description ? 'block' : 'none';
 
     if (lightboxGallery.length > 1) {
-        const extraInfo = item.totalInBlock > 1 ? ` · Foto ${item.imageIndex + 1} de ${item.totalInBlock}` : '';
-        lightboxCounter.textContent = `${photoIndex + 1} de ${lightboxGallery.length}${extraInfo}`;
+        const extraInfo = item.totalInBlock > 1 ? ` · Elemento ${item.itemIndex + 1} de ${item.totalInBlock}` : '';
+        lightboxCounter.textContent = `${itemIndex + 1} de ${lightboxGallery.length}${extraInfo}`;
         lightboxCounter.style.display = 'inline-block';
         if (lightboxPrevBtn) lightboxPrevBtn.style.display = 'flex';
         if (lightboxNextBtn) lightboxNextBtn.style.display = 'flex';
@@ -458,9 +658,9 @@ function updateLightboxContent(photoIndex) {
     }
 }
 
-function openLightbox(photoIndex) {
-    if (!lightbox || !lightboxGallery[photoIndex]) return;
-    updateLightboxContent(photoIndex);
+function openLightbox(itemIndex) {
+    if (!lightbox || !lightboxGallery[itemIndex]) return;
+    updateLightboxContent(itemIndex);
     lightbox.classList.add('is-open');
     lightbox.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
@@ -468,6 +668,10 @@ function openLightbox(photoIndex) {
 
 function closeLightbox() {
     if (!lightbox) return;
+    if (lightboxVideo) {
+        lightboxVideo.pause();
+        lightboxVideo.removeAttribute('src');
+    }
     lightbox.classList.remove('is-open');
     lightbox.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
@@ -503,8 +707,9 @@ window.addEventListener('keydown', (e) => {
     }
 });
 
-// Inicializar el renderizado del álbum
-renderMemories();
+// Inicializar pestañas y renderizado de recuerdos
+initMemoryTabs();
+renderAllMemories();
 
 // ==========================================================================
 // Mini Reproductor Musical Interactivo con Lista de Pistas
