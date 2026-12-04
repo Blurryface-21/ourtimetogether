@@ -268,6 +268,15 @@ const memoriesInPerson = [
         date: "23 de noviembre de 2026",
         title: "Algo improvisado",
         description: "Ninguno de los dos se esperaba lo que iba a pasar ese día."
+    },
+    {
+        images: [
+            "assets/recuerdos/3rddate/3rddate_1.jpg",
+            "assets/recuerdos/3rddate/3rddate_2.jpg"
+        ],
+        date: "30 de noviembre de 2026",
+        title: "Escapadita",
+        description: "Según iban a regañar al Yael y nadota"
     }
 ];
 
@@ -291,7 +300,47 @@ const memoriesOnline = [
         media: [
             { type: 'image', src: 'assets/recuerdos/discord/online1.jpg' }
         ]
-    }
+    },
+    {
+        title: "Nadie va a mirar a Alita como Yael la mira",
+        date: "26 de noviembre de 2026",
+        description: "#gringe",
+        media: [
+            { type: 'image', src: 'assets/recuerdos/discord/online2.jpeg' }
+        ]
+    },
+    {
+        title: "WAAH",
+        date: "26 de noviembre de 2026",
+        description: "Ni el sol es capaz de deslumbrar a Yael así como Alita",
+        media: [
+            { type: 'video', src: 'assets/recuerdos/discord/online3.mp4' }
+        ]
+    },
+    {
+        title: "Te tengo presente en todas partes",
+        date: "26 de noviembre de 2026",
+        description: "Así como el cap con la foto de su amada",
+        media: [
+            { type: 'video', src: 'assets/recuerdos/discord/online4.mp4' }
+        ]
+    },
+    {
+        title: "Mei Mei",
+        date: "27 de noviembre de 2026",
+        description: "piu piu piu",
+        media: [
+            { type: 'image', src: 'assets/recuerdos/discord/online6.jpeg' }
+        ]
+    },
+    {
+        title: "Par de homosexuales",
+        date: "27 de noviembre de 2026",
+        description: "Humilladota que le da Ali al nub de Yael",
+        media: [
+            { type: 'video', src: 'assets/recuerdos/discord/online5.mp4' }
+        ]
+    },
 ];
 
 // Función utilitaria para normalizar la lista de elementos (fotos y videos) de un recuerdo
